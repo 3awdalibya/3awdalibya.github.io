@@ -109,7 +109,17 @@ header.top{padding-bottom:14px}
 .cpt{font-size:11px;font-weight:700;fill:#0E2A2C;paint-order:stroke;stroke:#fff;stroke-width:3px;pointer-events:none}.cpmap{background:linear-gradient(180deg,#CFE8F6,#E3F2FA)!important}.cpl{stroke:#57C26F;stroke-width:3;stroke-dasharray:1400;stroke-dashoffset:1400;animation:cpdraw 2.2s ease forwards}@keyframes cpdraw{to{stroke-dashoffset:0}}
 .cpd{cursor:pointer}.cpc{fill:#F68E11;stroke:#fff;stroke-width:2.5;opacity:0;animation:cppop .5s var(--d) forwards}.cpr{fill:#F68E11;opacity:0;transform-box:fill-box;transform-origin:center;animation:cppulse 2s var(--d) infinite}
 @keyframes cppop{from{opacity:0;transform:scale(0)}to{opacity:1}}@keyframes cppulse{0%{opacity:.5;transform:scale(1)}100%{opacity:0;transform:scale(3)}}
-.cptabs{display:flex;background:var(--bg2,#e3ecec);border-radius:16px;padding:4px;margin-bottom:10px}.cptb{flex:1;font:inherit;font-weight:800;border:0;background:transparent;color:var(--ink);border-radius:12px;padding:8px;cursor:pointer}.cptb.on{background:linear-gradient(90deg,#57C26F,#2C9986);color:#fff}
+.cptabs{display:flex;background:var(--bg2,#e3ecec);border-radius:16px;padding:4px;margin-bottom:10px}.cptb{flex:1;font:inherit;font-weight:800;border:0;background:transparent;color:var(--ink);border-radius:12px;padding:8px;cursor:pointer}.cptb.on{color:#fff}
+.cpw.dn .lq.cpk{background:linear-gradient(135deg,#57C26F,#2C9986)!important}
+.cpw.rn .lq.cpk{background:linear-gradient(135deg,#F68E11,#D9780A)!important}
+.cpw.dn .cpchip b,.cpw.dn .nwp{background:#2C9986}
+.cpw.dn .cpchip{box-shadow:0 0 0 2px #57C26F33,var(--sh)}.cpw.rn .cpchip{box-shadow:0 0 0 2px #F68E1133,var(--sh)}
+.cpw.dn .cpn{border-right:5px solid #57C26F}.cpw.rn .cpn{border-right:5px solid #F68E11}
+.cpw.dn .cpn.open .cph i,.cpw.dn .cps b{color:#2C9986}.cpw.rn .cpn.open .cph i,.cpw.rn .cps b{color:#D9780A}
+.cpw.dn .card h2{color:#2C9986}.cpw.rn .card h2{color:#D9780A}
+.cptb.on[data-v=run]{background:linear-gradient(90deg,#F68E11,#D9780A)}
+.cptb.on[data-v=done]{background:linear-gradient(90deg,#57C26F,#2C9986)}
+
 .cpchips{display:flex;flex-wrap:wrap;gap:8px}.cpchip{font:inherit;font-weight:700;background:var(--surface);color:var(--ink);border:0;border-radius:99px;padding:8px 14px;box-shadow:var(--sh);cursor:pointer}.cpchip b{background:#F68E11;color:#fff;border-radius:99px;padding:0 8px;margin-inline-start:4px;font-size:.8rem}
 .cpk{animation:cpin .45s both}.cpe{position:absolute;left:10px;top:8px;font-size:2rem;opacity:.9}
 .gst{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:4px -16px 8px;padding:2px 16px 6px;-webkit-overflow-scrolling:touch;scrollbar-width:none}.gst::-webkit-scrollbar{display:none}.gst img{height:132px;width:auto;max-width:240px;border-radius:12px;object-fit:cover;flex:none;scroll-snap-align:start;cursor:zoom-in;box-shadow:0 2px 8px #0002;background:#e8efed}
@@ -921,7 +931,7 @@ function cpView(){
 function cpSearch(){const i=document.getElementById('cpq'),r=document.getElementById('cpres'),m=document.getElementById('cpmain');if(!i||!r)return;S.cpQ=i.value;const q=nzA(i.value).trim(),I=((S.cfg.cityproj&&S.cfg.cityproj.items)||[]).concat((S.done||[]).map(x=>Object.assign({},x,{dn:1})));if(!q){r.innerHTML='';if(m)m.hidden=false;return}if(m)m.hidden=true;const l=I.filter(x=>nzA(x.n).includes(q)||nzA(x.c).includes(q)).slice(0,60);r.innerHTML='<div class="feed">'+(l.length?l.map(x=>'<button class="cph cpsr" data-act="cpgo" data-t="'+(x.dn?'done':'run')+'" data-c="'+esc(x.c)+'" data-k="'+esc(x.k)+'" data-v="'+esc(x.n)+'"><span class="pjn">'+esc(x.n)+'</span><small class="hint">'+esc(x.c==='عام'?'مشاريع عامة':x.c)+' · '+esc(x.k)+(x.s?' · '+esc(x.s):'')+'</small></button>').join(''):'<div class="empty">لا نتائج.</div>')+'</div>'}
 function cpThumb(x){const f=galFirst(x.n);return f?'<img class="cpth" loading="lazy" src="'+f+'" alt="">':''}
 function cpTabs(){const T=S.cpT==='done',n=(S.done||[]).length,m=((S.cfg.cityproj||{}).items||[]).length;return '<div class="cptabs"><button class="cptb'+(T?'':' on')+'" data-act="cpt" data-v="run">جارٍ ('+m+')</button><button class="cptb'+(T?' on':'')+'" data-act="cpt" data-v="done">✔ مكتمل ('+n+')</button></div>'}
-function cpMain(){return cpTabs()+cpMain0(S.cpT==='done')}
+function cpMain(){const T=S.cpT==='done';return cpTabs()+'<div class="cpw '+(T?'dn':'rn')+'">'+cpMain0(T)+'</div>'}
 function cpMain0(T){
   const D=S.cfg.cityproj;if(!D||!D.items)return '<div class="empty">لم تُحمَّل قائمة المشاريع بعد. (تحتاج تشغيل ملف SQL المرحلة 6 مرة واحدة.)</div>';
   const city=S.cpC,cat=S.cpK,I=T?(S.done||[]):D.items;

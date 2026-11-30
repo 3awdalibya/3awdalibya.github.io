@@ -269,9 +269,11 @@ async function loadAll(){
   const J={cfg:sb.from('config').select('*'),meetings:sb.from('meetings').select('*').order('at'),notes:sb.from('meeting_notes').select('*'),occ:sb.from('occasions').select('*'),swaps:sb.from('swaps').select('*'),devices:sb.from('devices').select('*').order('ts'),phones:sb.from('phones').select('*').order('name'),reports:sb.from('reports').select('*').order('ts',{ascending:false}),pub:sb.from('pub_ideas').select('*').order('ts',{ascending:false}).limit(300),pu:sb.from('pupdates').select('*').order('ts',{ascending:false}).limit(300),ideas:sb.from('ideas').select('*').order('ts',{ascending:false}),people:sb.from('profiles').select('*').order('created_at')};
   if(canG()){J.gi=sb.from('gitems').select('*').order('updated_at',{ascending:false}).limit(3000);if(R()==='owner')J.gp=sb.from('gpriv').select('*')}
   if(S.me&&S.me.username==='osama')J.myb=sb.from('my_board').select('*').order('ord');
+  J.geo=sb.from('project_geo').select('*');
   if(SHOOTR()){J.lists=sb.from('lists').select('*').order('date',{ascending:false});J.shot=sb.from('shot').select('*')}
   const ks=Object.keys(J);const rs=await Promise.all(ks.map(k=>q(J[k])));const o={};ks.forEach((k,i)=>o[k]=rs[i]);
   S.cfg={};o.cfg.forEach(x=>S.cfg[x.key]=x.value);['meetings','notes','occ','swaps','devices','phones','reports','pub','ideas','people'].forEach(k=>S[k]=o[k]);
+  S.geo={};(o.geo||[]).forEach(x=>S.geo[x.name]=x);
   S.myb={};(o.myb||[]).forEach(x=>S.myb[x.key]=x);
   S.pu=o.pu||[];S.gi=o.gi||[];S.gp={};(o.gp||[]).forEach(x=>S.gp[x.item_id]=x.notes);
   if(o.lists){S.lists=o.lists;S.shot={};o.shot.forEach(x=>S.shot[x.key]=x);if(!S.cur||!S.lists.some(x=>x.date===S.cur))S.cur=S.lists[0]&&S.lists[0].date}
@@ -284,7 +286,7 @@ function render(){
   const item=([k,l])=>{const b=tabBadge(k);return '<button class="dmi'+(S.tab===k?' on':'')+'" data-tab="'+k+'"><span class="dic">'+hi(TABIC[k]||'more')+'</span>'+esc(l)+(b?'<span class="dn">'+b+'</span>':'')+'</button>'};
   const drawer='<div id="drw"><div class="dov" data-act="menu"></div><aside class="dpanel" role="dialog" aria-label="القائمة"><div class="dme"><img src="'+(AVT[S.me.username]||ICON)+'" alt=""><div><b>'+esc(S.me.name)+'</b><small>'+esc(S.me.title||ROLES[R()])+'</small></div></div><div class="dlist">'+tabs.filter(t=>t[0]!=='acc').map(item).join('')+'</div><div class="dsep"></div><div class="dlist">'+item(['acc','حسابي'])+'<button class="dmi" data-act="logout"><span class="dic">'+hi('exit')+'</span>تسجيل الخروج</button></div></aside></div>';
   $('#app').innerHTML='<header class="top"><div class="hrow"><button class="burger" data-act="menu" aria-label="فتح القائمة">'+hi('menu')+(tot?'<span class="bd">'+tot+'</span>':'')+'</button><button class="burger nwb" data-act="news" aria-label="الجديد في المنصة">✨'+(newsN()?'<span class="bd">'+newsN()+'</span>':'')+'</button>'+av(S.me.username,'av hav')+'<h1>'+(S.tab==='home'?'منصة عودة الحياة':tic(TABIC[S.tab]||'more','hd')+esc(lab[S.tab]||''))+'<small>'+esc(S.me.name)+' · '+esc(S.me.title||ROLES[R()])+'</small></h1><div class="clk"><div class="ct"><span id="clk">'+clockTxt()+'</span>'+FLAG+'</div><button class="thm" data-act="theme">'+(document.documentElement.getAttribute('data-theme')==='dark'?'☀️ العادي':'🌙 الداكن')+'</button></div></div></header><main>'+V[S.tab]()+'</main>'+drawer;
-  if(S.tab==='ph'){phFilter();pjDraw()}if(S.tab==='cp')cpSearch();
+  if(S.tab==='ph'){phFilter();pjDraw()}if(S.tab==='cp'){cpSearch();if(S.cpMap)gmInit()}
   if(S.tab==='acc')bindChange(false);
   if(S.tab==='upd')uWire();
   if(S.tab==='pid'){try{if(S.ideas.length)localStorage.setItem(seenKey(),String(Math.max(...S.ideas.map(x=>x.ts))))}catch(e){}}
@@ -855,7 +857,8 @@ const CPCOL=['#148195','#F68E11','#7A6BD0','#57C26F','#D9780A','#2C9986','#D6457
 const CPIC={'الطرق والجسور':'road','الصحة':'hosp','التعليم':'edu','المياه والصرف والطاقة':'water','المطارات والموانئ':'plane','الإسكان':'house','السياحة والترفيه':'beach','الأسواق والتجارة':'bag','الرياضة والثقافة':'stad','مبانٍ وتطوير عمراني':'bldg','المساحات الخضراء والبيئة':'tree','البنية التحتية':'cone','مشاريع أخرى':'brick'};
 const tic=(k,c)=>'<span class="tic'+(c?' '+c:'')+'">'+hi(k)+'</span>';
 function cpView(){
-  const D=S.cfg.cityproj;if(D&&D.items)return '<input id="cpq" type="search" class="no-print" placeholder="ابحث عن مشروع: اكتب حرفاً من الاسم" autocomplete="off" oninput="cpSearch()" value="'+esc(S.cpQ||'')+'" style="margin-bottom:10px"><div id="cpres"></div><div id="cpmain">'+cpMain()+'</div>';return cpMain()}
+  if(S.cpMap)return gmView();
+  const D=S.cfg.cityproj;if(D&&D.items)return '<button class="go" data-act="gmopen" style="width:100%;margin-bottom:10px">🗺️ الخريطة ثلاثية الأبعاد</button><input id="cpq" type="search" class="no-print" placeholder="ابحث عن مشروع: اكتب حرفاً من الاسم" autocomplete="off" oninput="cpSearch()" value="'+esc(S.cpQ||'')+'" style="margin-bottom:10px"><div id="cpres"></div><div id="cpmain">'+cpMain()+'</div>';return cpMain()}
 function cpSearch(){const i=document.getElementById('cpq'),r=document.getElementById('cpres'),m=document.getElementById('cpmain');if(!i||!r)return;S.cpQ=i.value;const q=nzA(i.value).trim(),I=(S.cfg.cityproj&&S.cfg.cityproj.items)||[];if(!q){r.innerHTML='';if(m)m.hidden=false;return}if(m)m.hidden=true;const l=I.filter(x=>nzA(x.n).includes(q)||nzA(x.c).includes(q)).slice(0,60);r.innerHTML='<div class="feed">'+(l.length?l.map(x=>'<button class="cph cpsr" data-act="cpgo" data-c="'+esc(x.c)+'" data-k="'+esc(x.k)+'" data-v="'+esc(x.n)+'"><span class="pjn">'+esc(x.n)+'</span><small class="hint">'+esc(x.c==='عام'?'مشاريع عامة':x.c)+' · '+esc(x.k)+(x.s?' · '+esc(x.s):'')+'</small></button>').join(''):'<div class="empty">لا نتائج.</div>')+'</div>'}
 function cpThumb(x){const f=galFirst(x.n);return f?'<img class="cpth" loading="lazy" src="'+f+'" alt="">':''}
 function cpMain(){
@@ -871,6 +874,40 @@ function cpMain(){
   const chips=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).map(k=>'<button class="cpchip" data-act="cpc" data-v="'+esc(k)+'">'+esc(k==='عام'?'مشاريع عامة':k)+' <b>'+cnt[k]+'</b></button>').join('');
   return '<div class="card"><h2>مشاريع خطة عودة الحياة</h2><p class="hint">'+I.length+' مشروعاً قائماً · خريطة الساحل الغربي والجبل · اضغط مدينة، والمدن البعيدة من الأسفل</p></div><div class="cpmap"><svg viewBox="0 0 420 190"><defs><linearGradient id="lbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#CFEBDD"/><stop offset="1" stop-color="#9FD4C0"/></linearGradient></defs><path class="cpl" d="'+LIBYA+'" fill="url(#lbg)"/>'+dots+'</svg></div><div class="cpchips">'+chips+'</div>';
 }
+
+/* ===== الخريطة ثلاثية الأبعاد ===== */
+const GMV='4.7.1';
+function gmView(){return '<div class="card"><button class="chip" data-act="gmclose">→ قائمة المشاريع</button><h2>الخريطة</h2><p class="hint">اكتب اسم مشروع أو مدينة. الدبّوس الرمادي «تقريبي»، والأخضر مثبّت بدقة.'+(S.me&&S.me.username==='osama'?' <b>لتثبيت موقع:</b> اختر المشروع ثم اضغط على الخريطة مطوّلاً.':'')+'</p><input id="gmq" type="search" oninput="gmSearch()" placeholder="ابحث: اسم مشروع أو مدينة" autocomplete="off" style="margin-top:8px"><div id="gmres"></div></div><div id="gmap" dir="ltr" style="height:62vh;min-height:360px;border-radius:22px;overflow:hidden;background:#dfeee8;box-shadow:var(--sh)"></div><div id="gmcard"></div>'}
+function gmPts(){const D=S.cfg.cityproj;if(!D||!D.items)return[];const seen={};return D.items.map(x=>{const g=S.geo&&S.geo[x.n];if(!g)return null;const k=g.lat.toFixed(3)+','+g.lng.toFixed(3);const n=seen[k]=(seen[k]||0)+1;let la=g.lat,lo=g.lng;if(!g.exact&&n>1){const a=n*2.4,r=0.0018*Math.sqrt(n);la+=r*Math.sin(a);lo+=r*Math.cos(a)}return {x,lat:la,lng:lo,exact:!!g.exact}}).filter(Boolean)}
+function gmLoad(){return new Promise((ok,no)=>{if(window.maplibregl)return ok();const l=document.createElement('link');l.rel='stylesheet';l.href='https://cdn.jsdelivr.net/npm/maplibre-gl@'+GMV+'/dist/maplibre-gl.css';document.head.appendChild(l);const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/maplibre-gl@'+GMV+'/dist/maplibre-gl.js';sc.onload=ok;sc.onerror=()=>no(new Error('load'));document.head.appendChild(sc)})}
+async function gmInit(){
+  const el=document.getElementById('gmap');if(!el)return;
+  try{await gmLoad()}catch(e){el.innerHTML='<div class="empty" style="padding:30px">تعذّر تحميل الخريطة. تأكد من الاتصال وأعد المحاولة.</div>';return}
+  if(S.gm){try{S.gm.remove()}catch(e){}S.gm=null}
+  const m=new maplibregl.Map({container:el,style:'https://tiles.openfreemap.org/styles/liberty',center:[13.19,32.89],zoom:11.2,pitch:55,bearing:-15,attributionControl:{compact:true}});
+  S.gm=m;m.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'top-left');
+  m.on('error',e=>{const c=document.getElementById('gmcard');if(c&&!S.gmErr&&e&&e.error&&/tile|style|fetch|Failed/i.test(String(e.error.message||e.error))){S.gmErr=1;c.innerHTML='<div class="empty">لم تُحمَّل خلفية الخريطة بعد، قد يكون الاتصال ضعيفاً.</div>'}});
+  m.on('load',()=>{
+    S.gmMk=[];gmPts().forEach(p=>{const d=document.createElement('div');d.style.cssText='width:18px;height:18px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4);cursor:pointer;background:'+(p.exact?'#2E9E57':'#7f8c8d');d.onclick=ev=>{ev.stopPropagation();gmShow(p.x.n)};const mk=new maplibregl.Marker({element:d,anchor:'bottom'}).setLngLat([p.lng,p.lat]).addTo(m);S.gmMk.push({n:p.x.n,mk,p})});
+    if(S.gmFocus)gmShow(S.gmFocus);
+  });
+  m.on('contextmenu',e=>gmPin(e.lngLat));
+  let tm=null;m.on('touchstart',e=>{if(e.points&&e.points.length>1)return;tm=setTimeout(()=>gmPin(e.lngLat),650)});['touchend','touchmove','touchcancel','dragstart'].forEach(ev=>m.on(ev,()=>{clearTimeout(tm)}));
+  
+}
+function gmSearch(){const q=document.getElementById('gmq');if(!q)return;const t=nzA(q.value).trim(),r=document.getElementById('gmres');if(!t){r.innerHTML='';return}const I=(S.cfg.cityproj.items||[]).filter(x=>nzA(x.n).includes(t)||nzA(x.c).includes(t)||nzA(x.i||'').includes(t)).slice(0,12);r.innerHTML='<div class="feed" style="margin-top:8px">'+I.map(x=>'<button class="cph cpsr" data-act="gmgo" data-v="'+esc(x.n)+'"><span class="pjn">'+esc(x.n)+'</span><small class="hint">'+esc(x.c)+' · '+esc(x.k)+'</small></button>').join('')+'</div>'}
+function gmShow(n,quiet){S.gmSel=n;const x=((S.cfg.cityproj||{}).items||[]).find(i=>i.n===n);if(!x)return;const g=S.geo&&S.geo[n];const f=(S.gmMk||[]).find(k=>k.n===n);if(f&&S.gm&&quiet!==false)S.gm.flyTo({center:[f.p.lng,f.p.lat],zoom:g&&g.exact?17:14.5,pitch:60,speed:.8});
+  const own=S.me&&S.me.username==='osama';
+  document.getElementById('gmcard').innerHTML='<div class="card" style="margin-top:10px"><h3>'+esc(n)+'</h3><p class="hint">'+esc(x.c)+' · '+esc(x.k)+(x.s?' · '+esc(x.s):'')+'</p>'+(g?(g.exact?'<p><b style="color:#2E9E57">✔ الموقع مثبّت بدقة</b></p>':'<p><b style="color:#7f8c8d">الموقع تقريبي</b></p>'):'<p class="hint">لا موقع مسجّل.</p>')+(x.m?'<a class="go" href="'+surl(x.m)+'" target="_blank" rel="noopener">فتح في خرائط جوجل</a>':'')+(own?'<p class="hint" style="margin-top:8px">لتثبيت الموقع: اضغط على الخريطة مطوّلاً في المكان الصحيح.</p>':'')+'</div>'}
+async function gmPin(ll){
+  if(!(S.me&&S.me.username==='osama'))return;const n=S.gmSel;const c=document.getElementById('gmcard');
+  if(!n){if(c)c.innerHTML='<div class="empty">اختر مشروعاً أولاً من البحث، ثم اضغط على مكانه.</div>';return}
+  const row={name:n,lat:+ll.lat.toFixed(6),lng:+ll.lng.toFixed(6),exact:true,updated_at:new Date().toISOString()};
+  const {error}=await sb.from('project_geo').upsert(row);
+  if(error){if(c)c.innerHTML='<div class="empty">تعذّر الحفظ. ألصق ملف الخريطة SQL أولاً.</div>';return}
+  S.geo[n]=row;const f=(S.gmMk||[]).find(k=>k.n===n);if(f){f.mk.setLngLat([row.lng,row.lat]);f.mk.getElement().style.background='#2E9E57'}gmShow(n,false);
+}
+Object.assign(ACT,{gmopen:()=>{S.cpMap=1;render();scrollTo(0,0)},gmclose:()=>{S.cpMap=0;if(S.gm){try{S.gm.remove()}catch(e){}S.gm=null}render()},gmgo:d=>{S.gmFocus=d.v;if(S.gm){gmShow(d.v);document.getElementById('gmres').innerHTML='';document.getElementById('gmq').value=d.v}}});
 
 const NEWS=[
  {id:11,e:'img',t:'أيقونات جديدة وصور المشاريع',b:'أيقونات المنصة صارت بهوية قوالب الجرافيك، واضغط اسم أي مشروع في «مشاريع خطة عودة الحياة» لترى صوره.'},  {id:10,e:'check',t:'المصوَّر ينزل تلقائياً',b:'إذا سُجّل تحديث لمشروع في قائمة التصوير يُعدّ مصوَّراً، وينزل إلى أسفل القائمة.'},

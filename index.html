@@ -319,7 +319,7 @@ function tabBadge(k){const me=S.me.id;
   return 0}
 async function loadAll(){
   touchSeen();
-  if(!S.gal){try{S.gal=await (await fetch('gallery.json?v=12',{cache:'no-store'})).json()}catch(e){S.gal={}}}
+  if(!S.gal){try{S.gal=await (await fetch('gallery.json?v=13',{cache:'no-store'})).json()}catch(e){S.gal={}}}
   if(!S.vt){try{S.vt=await (await fetch('vt.json?v=1',{cache:'no-store'})).json()}catch(e){S.vt={}}}
   if(!S.gtm){try{S.gtm=await (await fetch('gt.json?v=1',{cache:'no-store'})).json()}catch(e){S.gtm={}}}
   const q=async p=>{try{const r=await p;return r.error?[]:(r.data||[])}catch(e){return[]}};

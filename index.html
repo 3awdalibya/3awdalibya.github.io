@@ -164,7 +164,9 @@ header.top{padding-bottom:14px}
 #pv .pj{font-size:16px;font-weight:900;color:#B8650A;margin-bottom:2px}#pv .nb{display:inline-block;background:#F68E11;color:#fff;border-radius:50%;width:22px;height:22px;line-height:22px;text-align:center;margin-left:8px;font-size:12px}#pv .tx{font-size:12px;font-weight:600;line-height:1.55;color:#1d3233}#pv .tx b{color:#0E2A2C;font-weight:900}#pv .inf{border-top:1.5px dashed #cfdad8;margin-top:3px;padding-top:2px;color:#4a5f60;clear:both}
 #pv .sec{margin:10px 20px 6px;font-size:16px;font-weight:900;color:#D9730D;break-after:avoid}#pv .ft{text-align:center;font-size:9px;color:#8aa09e;margin:10px 0}
 @page{size:595px 842px;margin:0}
-@media print{body>*:not(#pv){display:none!important}#pv{position:static;overflow:visible;background:#F6FAF9}.pvbar{display:none}#pv .pvpg{width:595px;margin:0}}
+@media print{body.pvon>*:not(#pv){display:none!important}#pv{position:static;overflow:visible;background:#F6FAF9}.pvbar{display:none}#pv .pvpg{width:595px;margin:0}}
+.prh{display:none;background:linear-gradient(135deg,#57C26F,#2C9986 55%,#148195);color:#fff;position:relative;padding:64px 30px 12px;border-radius:0 0 32px 32px;margin-bottom:12px;direction:rtl;text-align:right}.prh img{position:absolute;left:26px;top:12px;height:46px}.prh .prd{position:absolute;left:96px;top:22px;font-size:15px;font-weight:900}.prh .prs{font-weight:700;opacity:.92;font-size:12px}.prh .prt{font-size:24px;font-weight:900;line-height:1.5}
+@media print{@page{margin:10mm}body,body *{font-family:Cairo,sans-serif}.onlyprint.prh{display:block!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.card,.pp,tr{break-inside:avoid;page-break-inside:avoid}.card{border-radius:14px!important;border:1px solid #e3ebe9!important}.wkt th{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style><script>try{var t=localStorage.getItem('theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script></head><body>
 <div id="modal"></div><div class="toast" id="toast"></div>
 <div id="app"></div>
@@ -258,7 +260,7 @@ function myPV(){const r=S.myb.cand;if(!r)return;const g=r.groups[0],q=g.items.fi
   const card=(i,k)=>{const im=(gal[i.t]||[])[0];return '<div class="card">'+(im?'<img class="th" src="'+surl(im)+'" alt="">':'')+'<div class="pj"><span class="nb">'+k+'</span>'+esc(i.t)+'</div>'+L('آخر نشر',esc((i.lp||i.s||'').replace('آخر نشر ','')))+L('التصريح',esc(i.perm||'لا بيانات تصريح، يُنسَّق قبل الذهاب'))+L('أرقام التواصل',esc(i.ph||'لا تتوفر أرقام'))+(i.note?L('ملاحظة','<span style="color:#1E7C43;font-weight:900">'+esc(i.note)+'</span>'):'')+'<div class="tx inf"><b>المعلومات:</b> '+esc(i.inf||'لا تتوفر معلومات')+'</div></div>'};
   const body=days.map(d=>'<div class="sec">'+esc(d)+'</div>'+q.filter(i=>i.q===d).map((i,k)=>card(i,k+1)).join('')).join('');
   let e=document.getElementById('pv');if(e)e.remove();e=document.createElement('div');e.id='pv';
-  e.innerHTML='<div class="pvbar"><button data-act="mypvx">إغلاق</button><button data-act="mypvp">حفظ PDF</button></div><div class="pvpg"><div class="hd"><img class="lg" src="logo_white.png" alt=""><div class="dt">'+dt+'</div><div class="sb">'+q.length+' أماكن مقترحة</div><div class="tt">مقترحات التصوير · التحديث اليومي</div></div>'+body+'<div class="ft">منصة خطة عودة الحياة</div></div>';document.body.appendChild(e)}
+  e.innerHTML='<div class="pvbar"><button data-act="mypvx">إغلاق</button><button data-act="mypvp">حفظ PDF</button></div><div class="pvpg"><div class="hd"><img class="lg" src="logo_white.png" alt=""><div class="dt">'+dt+'</div><div class="sb">'+q.length+' أماكن مقترحة</div><div class="tt">مقترحات التصوير · التحديث اليومي</div></div>'+body+'<div class="ft">منصة خطة عودة الحياة</div></div>';document.body.appendChild(e);document.body.classList.add('pvon')}
 function myView(){const B=S.myb||{},ks=Object.keys(B).sort((x,y)=>(B[x].ord||0)-(B[y].ord||0));
   if(S.mysec&&B[S.mysec]){const r=B[S.mysec];if(r.key==='cand')return myCand(r);return '<section class="card"><button class="mybk" data-act="mysec" data-v="">← لوحتي</button><h2>'+esc(r.icon||'')+' '+esc(r.title)+'</h2></section>'+r.groups.map((g,gi)=>'<section class="card"><h2 class="myh">'+esc(g.h)+'</h2>'+(g.items.length?g.items.map((it,ii)=>'<div class="myrw'+(it.d?' myd':'')+'" data-act="mytick" data-g="'+gi+'" data-i="'+ii+'"><u class="myck">'+(it.d?'✔':'')+'</u><div><b>'+esc(it.t)+'</b>'+(it.s?'<small>'+esc(it.s)+'</small>':'')+'</div></div>').join(''):'<p class="hint">لا شيء هنا الآن.</p>')+'</section>').join('')}
   if(!ks.length)return '<section class="card"><h2>لوحتي</h2><p class="hint">لم تُجهَّز بياناتها بعد (ملف SQL الخاص بلوحتي).</p></section>';
@@ -486,7 +488,7 @@ const ACT={
   myo(d){S.myo=S.myo===+d.i?-1:+d.i;render()},
   async myq(d){const r=S.myb.cand;if(!r)return;const it=r.groups[0].items[+d.i];if(!it)return;const old=it.q;if(d.v)it.q=d.v;else delete it.q;S.myo=-1;render();await mySave(r)},
   mycopy(){const r=S.myb.cand;const q=r.groups[0].items.filter(i=>i.q);const ds=[...new Set(q.map(i=>i.q))];const t=ds.map(d=>'قائمة '+d+':\n'+q.filter(i=>i.q===d).map((i,k)=>(k+1)+'. '+i.t).join('\n')).join('\n\n');try{navigator.clipboard.writeText(t).then(()=>gToast('تم النسخ'),()=>prompt('انسخ:',t))}catch(e){prompt('انسخ:',t)}},
-  mypdf(){myPV()},mypvx(){const e=document.getElementById('pv');if(e)e.remove()},mypvp(){window.print()},
+  mypdf(){myPV()},mypvx(){const e=document.getElementById('pv');if(e)e.remove();document.body.classList.remove('pvon')},mypvp(){window.print()},
   mysec(d){S.mysec=d.v||'';render();window.scrollTo(0,0)},
   async mytick(d){const r=S.myb[S.mysec];if(!r)return;const g=r.groups[+d.g];const it=g&&g.items[+d.i];if(!it)return;it.d=!it.d;try{await ok(await sb.from('my_board').update({groups:r.groups,updated_at:new Date().toISOString()}).eq('key',r.key))}catch(e){it.d=!it.d;alert(errAr(e))}render()},
   galo:d=>galOpen(d.v,+d.i||0),
@@ -1078,7 +1080,7 @@ const ymdL=ms=>{const t=lt(ms);return t.getUTCFullYear()+'-'+String(t.getUTCMont
 const dBetween=(a,b)=>Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/86400e3);
 const EXR='<div class="exr no-print"><button class="go" data-act="xl">⬇ Excel (الكل)</button><button class="go" data-act="pr">🖨 PDF (الكل)</button></div>';
 const EXP=id=>'<div class="exr exs no-print"><button class="go sm" data-act="xl" data-id="'+id+'">⬇ Excel</button><button class="go sm" data-act="pr" data-id="'+id+'">🖨 PDF</button></div>';
-const PTITLE='<div class="onlyprint"><h2>منصة عودة الحياة · إنتاجية الفريق</h2></div>';
+const PTITLE=(()=>{const AR=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];const d=new Date(Date.now()+2*3600e3);return '<div class="onlyprint prh"><img src="logo_white.png" alt=""><div class="prd">'+AR[d.getUTCDay()]+' / '+d.getUTCDate()+' '+MN[d.getUTCMonth()]+' '+d.getUTCFullYear()+'</div><div class="prs">منصة عودة الحياة</div><div class="prt">إنتاجية الفريق</div></div>'})();
 function prodTop(mode){return '<div class="tg no-print">'+[['w','هذا الأسبوع'],['m','هذا الشهر']].map(([k,t])=>'<button class="'+(mode===k?'on':'')+'" data-act="prm" data-v="'+k+'">'+t+'</button>').join('')+'</div>'}
 function prodBack(t){return '<div class="card no-print"><button class="chip" data-act="prs" data-v="">→ الإنتاجية</button><h2>'+t+'</h2></div>'}
 function prodView(){

@@ -110,13 +110,13 @@ header.top{padding-bottom:14px}
 .cpd{cursor:pointer}.cpc{fill:#F68E11;stroke:#fff;stroke-width:2.5;opacity:0;animation:cppop .5s var(--d) forwards}.cpr{fill:#F68E11;opacity:0;transform-box:fill-box;transform-origin:center;animation:cppulse 2s var(--d) infinite}
 @keyframes cppop{from{opacity:0;transform:scale(0)}to{opacity:1}}@keyframes cppulse{0%{opacity:.5;transform:scale(1)}100%{opacity:0;transform:scale(3)}}
 .cptabs{display:flex;background:var(--bg2,#e3ecec);border-radius:16px;padding:4px;margin-bottom:10px}.cptb{flex:1;font:inherit;font-weight:800;border:0;background:transparent;color:var(--ink);border-radius:12px;padding:8px;cursor:pointer}.cptb.on{color:#fff}
-.cpw.dn .lq.cpk{background:linear-gradient(135deg,#57C26F,#2C9986)!important}
-.cpw.rn .lq.cpk{background:linear-gradient(135deg,#F68E11,#D9780A)!important}
-.cpw.dn .cpchip b,.cpw.dn .nwp{background:#2C9986}
-.cpw.dn .cpchip{box-shadow:0 0 0 2px #57C26F33,var(--sh)}.cpw.rn .cpchip{box-shadow:0 0 0 2px #F68E1133,var(--sh)}
-.cpw.dn .cpn{border-right:5px solid #57C26F}.cpw.rn .cpn{border-right:5px solid #F68E11}
-.cpw.dn .cpn.open .cph i,.cpw.dn .cps b{color:#2C9986}.cpw.rn .cpn.open .cph i,.cpw.rn .cps b{color:#D9780A}
-.cpw.dn .card h2{color:#2C9986}.cpw.rn .card h2{color:#D9780A}
+.cpw.cdone .lq.cpk{background:linear-gradient(135deg,#57C26F,#2C9986)!important}
+.cpw.crun .lq.cpk{background:linear-gradient(135deg,#F68E11,#D9780A)!important}
+.cpw.cdone .cpchip b,.cpw.cdone .nwp{background:#2C9986}
+.cpw.cdone .cpchip{box-shadow:0 0 0 2px #57C26F33,var(--sh)}.cpw.crun .cpchip{box-shadow:0 0 0 2px #F68E1133,var(--sh)}
+.cpw.cdone .cpn{border-right:5px solid #57C26F}.cpw.crun .cpn{border-right:5px solid #F68E11}
+.cpw.cdone .cpn.open .cph i,.cpw.cdone .cps b{color:#2C9986}.cpw.crun .cpn.open .cph i,.cpw.crun .cps b{color:#D9780A}
+.cpw.cdone .card h2{color:#2C9986}.cpw.crun .card h2{color:#D9780A}
 .cptb.on[data-v=run]{background:linear-gradient(90deg,#F68E11,#D9780A)}
 .cptb.on[data-v=done]{background:linear-gradient(90deg,#57C26F,#2C9986)}
 
@@ -128,7 +128,7 @@ header.top{padding-bottom:14px}
 .dic,.dmi.on .dic,.hic{background:linear-gradient(135deg,#F9A23B,#F68E11)!important;color:#fff!important;box-shadow:0 3px 8px rgba(246,142,17,.32)}.dic svg,.hic svg{stroke-width:2.1}
 .htl svg{width:40px;height:40px;padding:9px;border-radius:12px;background:linear-gradient(135deg,#F9A23B,#F68E11);color:#fff!important;box-shadow:0 3px 8px rgba(246,142,17,.32);stroke-width:2.1}
 .cpe .tic{width:44px;height:44px;border-radius:13px}.lq .tic svg{position:static;width:24px;height:24px;opacity:1;stroke-width:2.1}.cpe{opacity:1!important;font-size:1rem!important}
-.cpn{background:#fff;border-radius:16px;padding:0;font-weight:700;overflow:hidden;box-shadow:var(--sh);animation:cpin .4s both}@keyframes cpin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.cpn{background:#fff;border-radius:16px;padding:0;font-weight:700;overflow:hidden;box-shadow:var(--sh)}@keyframes cpin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
 .gbig{width:100%;min-height:170px;margin-bottom:14px;border-radius:24px}.gbig b{font-size:1.4rem}.gbig .cpe{font-size:3.4rem;opacity:.35}
 .gq{background:#fff;border-radius:16px;box-shadow:var(--sh);overflow:hidden}.gqh{font:inherit;font-weight:700;color:var(--ink);background:none;border:0;width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;text-align:start;cursor:pointer;min-height:56px}.gqh i{font-style:normal;color:var(--brand);transition:transform .3s}
@@ -342,6 +342,7 @@ async function loadAll(){
   if(SHOOTR()){J.lists=sb.from('lists').select('*').order('date',{ascending:false});J.shot=sb.from('shot').select('*')}
   const ks=Object.keys(J);const rs=await Promise.all(ks.map(k=>q(J[k])));const o={};ks.forEach((k,i)=>o[k]=rs[i]);
   S.cfg={};o.cfg.forEach(x=>S.cfg[x.key]=x.value);['meetings','notes','occ','swaps','devices','phones','reports','pub','ideas','people'].forEach(k=>S[k]=o[k]);
+  try{const cp=await (await fetch('cityproj.json?v=1',{cache:'no-store'})).json();if(cp&&cp.items&&cp.items.length>=(((S.cfg.cityproj||{}).items||[]).length))S.cfg.cityproj=cp}catch(e){}
   S.geo={};(o.geo||[]).forEach(x=>S.geo[x.name]=x);
   S.myb={};(o.myb||[]).forEach(x=>S.myb[x.key]=x);
   S.pu=o.pu||[];S.gi=o.gi||[];S.gp={};(o.gp||[]).forEach(x=>S.gp[x.item_id]=x.notes);
@@ -931,7 +932,7 @@ function cpView(){
 function cpSearch(){const i=document.getElementById('cpq'),r=document.getElementById('cpres'),m=document.getElementById('cpmain');if(!i||!r)return;S.cpQ=i.value;const q=nzA(i.value).trim(),I=((S.cfg.cityproj&&S.cfg.cityproj.items)||[]).concat((S.done||[]).map(x=>Object.assign({},x,{dn:1})));if(!q){r.innerHTML='';if(m)m.hidden=false;return}if(m)m.hidden=true;const l=I.filter(x=>nzA(x.n).includes(q)||nzA(x.c).includes(q)).slice(0,60);r.innerHTML='<div class="feed">'+(l.length?l.map(x=>'<button class="cph cpsr" data-act="cpgo" data-t="'+(x.dn?'done':'run')+'" data-c="'+esc(x.c)+'" data-k="'+esc(x.k)+'" data-v="'+esc(x.n)+'"><span class="pjn">'+esc(x.n)+'</span><small class="hint">'+esc(x.c==='عام'?'مشاريع عامة':x.c)+' · '+esc(x.k)+(x.s?' · '+esc(x.s):'')+'</small></button>').join(''):'<div class="empty">لا نتائج.</div>')+'</div>'}
 function cpThumb(x){const f=galFirst(x.n);return f?'<img class="cpth" loading="lazy" src="'+f+'" alt="">':''}
 function cpTabs(){const T=S.cpT==='done',n=(S.done||[]).length,m=((S.cfg.cityproj||{}).items||[]).length;return '<div class="cptabs"><button class="cptb'+(T?'':' on')+'" data-act="cpt" data-v="run">جارٍ ('+m+')</button><button class="cptb'+(T?' on':'')+'" data-act="cpt" data-v="done">✔ مكتمل ('+n+')</button></div>'}
-function cpMain(){const T=S.cpT==='done';return cpTabs()+'<div class="cpw '+(T?'dn':'rn')+'">'+cpMain0(T)+'</div>'}
+function cpMain(){const T=S.cpT==='done';return cpTabs()+'<div class="cpw '+(T?'cdone':'crun')+'">'+cpMain0(T)+'</div>'}
 function cpMain0(T){
   const D=S.cfg.cityproj;if(!D||!D.items)return '<div class="empty">لم تُحمَّل قائمة المشاريع بعد. (تحتاج تشغيل ملف SQL المرحلة 6 مرة واحدة.)</div>';
   const city=S.cpC,cat=S.cpK,I=T?(S.done||[]):D.items;

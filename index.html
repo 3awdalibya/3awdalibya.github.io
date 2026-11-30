@@ -322,7 +322,7 @@ async function loadAll(){
   touchSeen();
   if(!S.gal){try{S.gal=await (await fetch('gallery.json?v=17',{cache:'no-store'})).json()}catch(e){S.gal={}}}
   if(!S.vt){try{S.vt=await (await fetch('vt.json?v=1',{cache:'no-store'})).json()}catch(e){S.vt={}}}
-  if(!S.done){try{S.done=await (await fetch('done.json?v=1',{cache:'no-store'})).json()}catch(e){S.done=[]}}
+  if(!S.done){try{S.done=await (await fetch('done.json?v=2',{cache:'no-store'})).json()}catch(e){S.done=[]}}
   if(!S.gtm){try{S.gtm=await (await fetch('gt.json?v=2',{cache:'no-store'})).json()}catch(e){S.gtm={}}}
   const q=async p=>{try{const r=await p;return r.error?[]:(r.data||[])}catch(e){return[]}};
   const J={cfg:sb.from('config').select('*'),meetings:sb.from('meetings').select('*').order('at'),notes:sb.from('meeting_notes').select('*'),occ:sb.from('occasions').select('*'),swaps:sb.from('swaps').select('*'),devices:sb.from('devices').select('*').order('ts'),phones:sb.from('phones').select('*').order('name'),reports:sb.from('reports').select('*').order('ts',{ascending:false}),pub:sb.from('pub_ideas').select('*').order('ts',{ascending:false}).limit(300),pu:sb.from('pupdates').select('*').order('ts',{ascending:false}).limit(300),ideas:sb.from('ideas').select('*').order('ts',{ascending:false}),people:sb.from('profiles').select('*').order('created_at')};
